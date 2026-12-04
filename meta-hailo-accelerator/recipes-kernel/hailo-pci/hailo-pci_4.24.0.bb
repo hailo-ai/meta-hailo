@@ -11,7 +11,7 @@ SRCREV = "2789e0ff8b75ffdbaf8f7235f55aef3c06a2ed24"
 
 inherit module
 
-S = "${WORKDIR}/git/linux/pcie"
+S = "${UNPACKDIR}/${BP}/linux/pcie"
 
 EXTRA_OEMAKE += "KERNEL_DIR=${STAGING_KERNEL_DIR}"
 MAKE_TARGETS = "all"

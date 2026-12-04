@@ -8,7 +8,7 @@ LIC_FILES_CHKSUM = "file://../../../../LICENSE;md5=ed57bbf10be0c74ecf2c80710208b
 SRC_URI = "git://git@github.com/hailo-ai/hailort.git;protocol=https;branch=hailo8"
 SRCREV = "63adffec12da88f1e7cfdc07f2e07681671e83e8"
 
-S = "${WORKDIR}/git/hailort/libhailort/bindings/python/platform"
+S = "${UNPACKDIR}/${BP}/hailort/libhailort/bindings/python/platform"
 
 inherit pkgconfig hailort-base python3native setuptools3
 

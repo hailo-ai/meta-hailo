@@ -8,8 +8,6 @@ LIC_FILES_CHKSUM = "file://hailort/LICENSE;md5=ed57bbf10be0c74ecf2c80710208b2b3 
 SRC_URI = "git://git@github.com/hailo-ai/hailort.git;protocol=https;branch=hailo8"
 SRCREV = "5c346eddad1acc2d6b6a7cf661760279f63d274e"
 
-S = "${WORKDIR}/git"
-
 inherit hailort-base systemd
 
 SYSTEMD_SERVICE:${PN} = "hailort.service"
