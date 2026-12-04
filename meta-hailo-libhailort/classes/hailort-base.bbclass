@@ -8,10 +8,12 @@ BIN_SRC_DIR = "${WORKDIR}/bin/"
 OECMAKE_GENERATOR = "Unix Makefiles"
 HAILORT_BUILD_TYPE = "Release"
 HAILO_BUILD_SERVICE ?= "0"
+# shortcut: CLI11 declares a pre-3.5 minimum, remove the policy override when HailoRT updates CLI11.
 EXTRA_OECMAKE =  "-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=${LIB_SRC_DIR} \
                   -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${BIN_SRC_DIR} \
                   -DCMAKE_BUILD_TYPE=${HAILORT_BUILD_TYPE}        \
                   -DCMAKE_SKIP_RPATH=ON                           \
+                  -DCMAKE_POLICY_VERSION_MINIMUM=3.5              \
                   -DHAILO_BUILD_SERVICE=${HAILO_BUILD_SERVICE}"
 
 EXTRA_OECMAKE:append = "-DCMAKE_EXPORT_NO_PACKAGE_REGISTRY=OFF "
