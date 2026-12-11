@@ -1,0 +1,61 @@
+From 437a562b27ab0d421044587e8f86d0e5f6ba5060 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Zolt=C3=A1n=20B=C3=B6sz=C3=B6rm=C3=A9nyi?=
+ <zboszor@gmail.com>
+Date: Thu, 12 Nov 2026 13:11:12 +0100
+Subject: [PATCH] Do not re-register the spdlog logger
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When the last client has quit from hailort_service, the logger is
+not torn down because there is no destructor in HailoRTOSLogger.
+
+The next client crashes hailort_service, because the already
+existing logger cannot be re-registered via the current code.
+
+To minimize the changes, query whether a logger with the expected
+name already exists in the HailoRTOSLogger constructor and use that.
+Use a std::mutex for protecting aginst multiple threads doing the
+same in parallel.
+
+Signed-off-by: Zoltán Böszörményi <zboszor@gmail.com>
+Upstream-Status: Submitted [https://github.com/hailo-ai/hailort/pull/51]
+---
+ hailort/common/os/posix/os_utils.cpp | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/hailort/common/os/posix/os_utils.cpp b/hailort/common/os/posix/os_utils.cpp
+index 3bfca66..695a296 100644
+--- a/hailort/common/os/posix/os_utils.cpp
++++ b/hailort/common/os/posix/os_utils.cpp
+@@ -17,6 +17,8 @@
+ #include <sched.h>
+ #include <sys/syscall.h>
+ 
++#include <mutex>
++
+ #if defined(__QNX__)
+ #define OS_UTILS__QNX_PAGE_SIZE (4096)
+ #endif /* defined(__QNX__) */
+@@ -27,7 +29,17 @@ namespace hailort
+ 
+ HailoRTOSLogger::HailoRTOSLogger()
+ {
+-    m_hailort_os_logger = spdlog::syslog_logger_mt("syslog", "hailort_service", LOG_PID);
++    // Lock against multiple threads querying or
++    // creating a logger with the same name.
++    static std::mutex m_mutex;
++    std::unique_lock<std::mutex> lock(m_mutex);
++
++    std::shared_ptr<spdlog::logger> logger = spdlog::get("hailort_service");
++
++    if (logger != nullptr)
++        m_hailort_os_logger = logger;
++    else
++        m_hailort_os_logger = spdlog::syslog_logger_mt("syslog", "hailort_service", LOG_PID);
+     m_hailort_os_logger->set_pattern("%v");
+     m_hailort_os_logger->set_level(spdlog::level::debug);
+ }
+-- 
+2.56.1
+
